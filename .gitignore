@@ -1,0 +1,5 @@
+# Fichiers créés par macOS
+.DS_Store
+
+# Fichiers créés par la CLI Supabase quand elle est lancée depuis ce dossier
+supabase/
