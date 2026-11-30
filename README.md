@@ -1,4 +1,4 @@
-# gsc-error-fixer
+# delivery-tools
 
 Skills Claude Code :
 
@@ -9,8 +9,8 @@ Skills Claude Code :
 
 Globale (tous vos projets, tous les skills) :
 
-    git clone https://github.com/latifou/gsc-error-fixer
-    cd gsc-error-fixer && ./install.sh
+    git clone https://github.com/latifou/delivery-tools
+    cd delivery-tools && ./install.sh
 
 Dans un seul projet :
 

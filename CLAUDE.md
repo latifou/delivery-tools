@@ -1,6 +1,6 @@
-# gsc-error-fixer
+# delivery-tools
 
-Dépôt de skills Claude Code :
+Dépôt de skills Claude Code (anciennement `gsc-error-fixer`) :
 
 - `gsc-error-fixer` : audit et correction automatiques des erreurs Google Search Console. Vit dans `.claude/skills/gsc-error-fixer/SKILL.md`.
 - `deps-vuln-fixer` : vérification et correction des vulnérabilités des dépendances. Vit dans `.claude/skills/deps-vuln-fixer/SKILL.md`.
