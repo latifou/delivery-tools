@@ -1,7 +1,10 @@
 # gsc-error-fixer
 
-Dépôt du skill Claude Code `gsc-error-fixer` (audit et correction automatiques des erreurs Google Search Console).
+Dépôt de skills Claude Code :
 
-- Le skill vit dans `.claude/skills/gsc-error-fixer/SKILL.md`.
-- Pour modifier le comportement du skill, éditer ce fichier uniquement.
+- `gsc-error-fixer` : audit et correction automatiques des erreurs Google Search Console. Vit dans `.claude/skills/gsc-error-fixer/SKILL.md`.
+- `deps-vuln-fixer` : vérification et correction des vulnérabilités des dépendances. Vit dans `.claude/skills/deps-vuln-fixer/SKILL.md`.
+
+- Pour modifier le comportement d'un skill, éditer uniquement son `SKILL.md`.
+- Après modification, relancer `./install.sh` : la copie installée dans `~/.claude/skills` n'est pas mise à jour automatiquement.
 - Répondre en français.
