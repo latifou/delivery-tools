@@ -1,11 +1,33 @@
 ---
 name: "gsc-error-fixer"
-description: "Auditer automatiquement un site et son code local pour trouver puis corriger les erreurs Google Search Console (indexation, 404, redirections, robots.txt, canonical, données structurées, Core Web Vitals), sans que l'utilisateur les précise."
+description: "Auditer automatiquement un site et son code local pour trouver puis corriger les erreurs Google Search Console (indexation, 404, redirections, robots.txt, canonical, données structurées, Core Web Vitals), sans que l'utilisateur les précise. Accepte aussi une erreur et une ou plusieurs URL en paramètres pour une correction ciblée."
+argument-hint: "[\"motif GSC\"] [url…]"
 ---
 
 # Audit et correction automatiques des erreurs Google Search Console
 
 Répondre en français. Le skill est autonome : l'utilisateur n'a pas à indiquer les erreurs. Il les cherche lui-même, les diagnostique dans le code local, les corrige après accord, puis explique comment valider dans Search Console. Ne poser une question que si une information indispensable est introuvable. Si l'utilisateur fournit déjà une erreur, un CSV ou une capture, l'exploiter en plus de la recherche autonome, sans reposer de questions.
+
+## Paramètres et mode ciblé
+Arguments reçus : `$ARGUMENTS`
+
+- **Sans argument** : mode audit complet, étapes 0 à 6.
+- **Avec une erreur et/ou une ou plusieurs URL** : mode ciblé. Exemples :
+  - `/gsc-error-fixer "Soft 404" https://exemple.com/blog/article`
+  - `/gsc-error-fixer "Page en double : Google n'a pas choisi la même URL canonique que l'utilisateur" https://exemple.com/`
+  - `/gsc-error-fixer https://exemple.com/page` (URL seule : le motif est à trouver)
+  - `/gsc-error-fixer "Explorée, actuellement non indexée"` (motif seul : récupérer ses URL dans le rapport Pages)
+
+Lecture des arguments : tout ce qui commence par `http://` ou `https://` est une URL ; le reste est le motif, à rapprocher du libellé exact du tableau de l'étape 3 (français ou anglais, casse et accents tolérés). Une URL relative (`/blog/x`) est complétée avec le domaine de production trouvé à l'étape 0. Ne pas redemander ce qui est déjà passé en paramètre.
+
+Déroulé du mode ciblé (remplace les étapes 1 et 2, le reste est inchangé) :
+1. Étape 0 comme d'habitude (projet, domaine, framework). Vérifier que chaque URL appartient bien au domaine du projet ; sinon le signaler.
+2. Pour chaque URL : `curl -sIL` avec un user-agent de navigateur (code, chaîne de redirections, X-Robots-Tag), puis lecture du HTML rendu (title, meta robots, canonical, hreflang, JSON-LD, contenu principal), présence dans le sitemap et règle robots.txt applicable.
+3. Si Search Console est accessible : inspecter chaque URL via la barre de recherche (canonique déclarée vs choisie, dernière exploration, récupération, indexation autorisée). Si un motif est fourni sans URL, ouvrir ce motif dans le rapport Pages et en relever les URL.
+4. Remonter jusqu'au code : identifier la route, le composant, le fichier de configuration ou la règle de serveur qui produit le comportement de chaque URL (fichier et ligne).
+5. Diagnostiquer avec la ligne du tableau de l'étape 3 qui correspond au motif. Si le motif fourni ne correspond pas à ce qui est observé (par exemple l'URL répond déjà en 200 indexable), le dire : le problème est peut-être déjà corrigé et attend une nouvelle exploration.
+6. Si plusieurs URL partagent la même cause, corriger la cause une seule fois. Signaler en une ligne, sans l'auditer, tout autre problème grave remarqué en passant.
+7. Continuer avec les étapes 4 (appliquer après accord), 5 (valider, en ciblant les URL passées) et 6 (réponse courte centrée sur ces URL).
 
 ## 0. Trouver le projet et le site (sans demander si possible)
 1. Le projet est le répertoire de travail courant (pwd). Vérifier qu'il contient un site web (package.json, next.config.*, astro.config.*, index.html, wp-config.php…). Si c'est un dossier parent contenant plusieurs projets, choisir celui qui correspond ; en cas de doute réel, demander lequel.
